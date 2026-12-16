@@ -1,0 +1,20 @@
+[submodule "upstream/paperclip"]
+	path = upstream/paperclip
+	url = https://github.com/paperclipai/paperclip.git
+	shallow = true
+[submodule "upstream/agentcontrolplane"]
+	path = upstream/agentcontrolplane
+	url = https://github.com/humanlayer/agentcontrolplane.git
+	shallow = true
+[submodule "upstream/suna"]
+	path = upstream/suna
+	url = https://github.com/kortix-ai/suna.git
+	shallow = true
+[submodule "upstream/open-multi-agent"]
+	path = upstream/open-multi-agent
+	url = https://github.com/open-multi-agent/open-multi-agent.git
+	shallow = true
+[submodule "upstream/takt"]
+	path = upstream/takt
+	url = https://github.com/nrslib/takt.git
+	shallow = true
