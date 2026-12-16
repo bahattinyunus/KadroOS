@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: kadro-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kadro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kadro_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-kadro_os}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kadro} -d ${POSTGRES_DB:-kadro_os}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: kadro-redis
+    ports:
+      - "6379:6379"
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: kadro-litellm
+    ports:
+      - "4000:4000"
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-kadro-master}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orchestrator:
+    build:
+      context: ./services/orchestrator
+      dockerfile: Dockerfile
+    container_name: kadro-orchestrator
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kadro}:${POSTGRES_PASSWORD:-kadro_secret}@postgres:5432/${POSTGRES_DB:-kadro_os}
+      REDIS_URL: redis://redis:6379/0
+      LITELLM_BASE_URL: http://litellm:4000
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-25.0}
+      KADRO_CONFIG_PATH: /app/kadro.config.yaml
+      SOPS_DIR: /app/sops
+      AUDIT_SERVICE_URL: http://audit-gatekeeper:8002
+    volumes:
+      - ./kadro.config.yaml:/app/kadro.config.yaml:ro
+      - ./docs/sablonlar:/app/sops:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  company-brain:
+    build:
+      context: ./services/company-brain
+      dockerfile: Dockerfile
+    container_name: kadro-company-brain
+    ports:
+      - "8001:8001"
+    environment:
+      COMPANY_CONTEXT_PATH: /app/docs/COMPANY_CONTEXT.template.md
+    volumes:
+      - ./docs/sablonlar:/app/docs:ro
+
+  audit-gatekeeper:
+    build:
+      context: ./services/audit-gatekeeper
+      dockerfile: Dockerfile
+    container_name: kadro-audit-gatekeeper
+    ports:
+      - "8002:8002"
+    environment:
+      LITELLM_BASE_URL: http://litellm:4000
+
+  control-plane:
+    build:
+      context: ./apps/control-plane
+      dockerfile: Dockerfile
+    container_name: kadro-control-plane
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_ORCHESTRATOR_URL: http://localhost:8000
+      NEXT_PUBLIC_BRAIN_URL: http://localhost:8001
+      NEXT_PUBLIC_AUDIT_URL: http://localhost:8002
+    depends_on:
+      - orchestrator
+      - company-brain
+      - audit-gatekeeper
+
+volumes:
+  pgdata:

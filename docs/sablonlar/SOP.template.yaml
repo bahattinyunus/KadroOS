@@ -1,0 +1,31 @@
+sop_id: "SOP-SALES-004"
+title: "Kurumsal Müşteri Talebi Değerlendirme ve Teklif Oluşturma"
+department: "growth_sales"
+owner: "@mert_sales"
+
+trigger:
+  source: "crm_inbound_lead"
+  condition: "company_size >= 10"
+
+steps:
+  - step: 1
+    agent: "lead-researcher"
+    action: "Şirket web sitesini, sektörünü ve son haberlerini araştır; CRM kaydını zenginleştir."
+    autonomy: "full"
+
+  - step: 2
+    agent: "proposal-drafter"
+    action: "Company Brain üzerindeki güncel fiyatlandırma ve vaka analizlerini kullanarak PDF teklif taslağı üret."
+    autonomy: "full"
+
+  - step: 3
+    type: "audit_gate"
+    checks:
+      - "Teklifte onaylanmamış indirim oranı bulunmamalı"
+      - "Şirket marka dili ve yasal feragatname eksiksiz olmalı"
+
+  - step: 4
+    type: "human_approval"
+    approver: "@mert_sales"
+    condition: "estimated_deal_value_try >= 50000"
+    action: "Onaylandığında teklifi müşteriye e-posta ile gönder ve takip görevini başlat."

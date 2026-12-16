@@ -1,0 +1,79 @@
+version: "1.0"
+organization:
+  name: "Ornek Teknoloji ve Ticaret A.S."
+  tier: "core_team_10_15"
+  headcount_human: 12
+
+departments:
+  leadership_strategy:
+    label: "Liderlik ve Strateji"
+    human_leads: ["@kurucu_ceo"]
+    autonomy_threshold: 0.25
+    financial_approval_limit_try: 100000.0
+    daily_budget_usd: 5.00
+    agents:
+      - id: "strategy-intel"
+        role: "Pazar ve Rakip İstihbarat Ajanı"
+        max_autonomy: "full"
+      - id: "kpi-synthesizer"
+        role: "Günlük KPI ve Ritim Özet Ajanı"
+        max_autonomy: "full"
+
+  growth_sales:
+    label: "Büyüme, Pazarlama ve Satış"
+    human_leads: ["@selin_growth", "@mert_sales"]
+    autonomy_threshold: 0.40
+    financial_approval_limit_try: 50000.0
+    daily_budget_usd: 7.00
+    agents:
+      - id: "lead-researcher"
+        role: "B2B Müşteri İstihbarat ve Zenginleştirme Ajanı"
+        max_autonomy: "full"
+      - id: "proposal-drafter"
+        role: "Kişiselleştirilmiş Teklif Hazırlama Ajanı"
+        max_autonomy: "approval_required"
+        approval_rule: "Teklif tutarı 50.000 TRY üzerindeyse @mert_sales onayı zorunlu"
+
+  operations_support:
+    label: "Operasyon ve Müşteri Deneyimi"
+    human_leads: ["@ayse_ops"]
+    autonomy_threshold: 0.30
+    financial_approval_limit_try: 10000.0
+    daily_budget_usd: 4.50
+    agents:
+      - id: "tier1-support"
+        role: "Müşteri Destek ve Onboarding Ajanı"
+        max_autonomy: "full"
+      - id: "refund-escalator"
+        role: "İade ve Şikayet Analiz Ajanı"
+        max_autonomy: "approval_required"
+
+  product_tech:
+    label: "Ürün ve Teknoloji"
+    human_leads: ["@bahattinyunus", "@can_architect"]
+    autonomy_threshold: 0.35
+    financial_approval_limit_try: 25000.0
+    daily_budget_usd: 6.00
+    agents:
+      - id: "spec-builder"
+        role: "Ürün Şartname ve Kabul Testi Ajanı"
+        max_autonomy: "full"
+      - id: "coding-executor"
+        role: "Otonom Geliştirme ve PR Ajanı"
+        max_autonomy: "eval_gated"
+
+  finance_legal:
+    label: "Finans, Hukuk ve İdari İşler"
+    human_leads: ["@elif_finance"]
+    autonomy_threshold: 0.20
+    financial_approval_limit_try: 15000.0
+    daily_budget_usd: 2.50
+    agents:
+      - id: "finops-auditor"
+        role: "Fatura Mutabakat ve AI Maliyet Denetim Ajanı"
+        max_autonomy: "approval_required"
+
+governance:
+  daily_llm_budget_usd: 25.00
+  audit_log_retention_days: 365
+  require_audit_before_external: true
