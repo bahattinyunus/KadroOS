@@ -345,3 +345,10 @@ Farklı sektörlerdeki (yazılım, e-ticaret, ajans, üretim, danışmanlık) 10
 3. Açıklayıcı bir özetle Pull Request gönderin.
 
 Bu proje **MIT Lisansı** altında lisanslanmıştır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakabilirsiniz.
+
+---
+
+<p align="center">
+  <em>“İnsan bu dünyaya ilim ve dua vasıtasıyla tekemmül etmek için gelmiştir.”</em><br>
+  <sub>— Bediüzzaman Said Nursî</sub>
+</p>
